@@ -1,0 +1,15 @@
+[
+  {
+    "_id": "69cfa04f90cdaa5a430b03a3",
+    "name": "hiran",
+    "email": "saihiran36@gmail.com",
+    "password": "$2b$10$GKUyaJB81EA9Hvrs4lppX.4Whsrgd7txLsodJjo4DifCQP9aqdHhK",
+    "pic": "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg",
+    "isAdmin": false,
+    "isOnline": false,
+    "lastSeen": "2026-04-03T11:11:48.930Z",
+    "createdAt": "2026-04-03T11:11:11.887Z",
+    "updatedAt": "2026-04-03T11:11:48.932Z",
+    "__v": 0
+  }
+]

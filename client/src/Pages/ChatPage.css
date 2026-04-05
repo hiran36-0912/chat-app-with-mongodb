@@ -1,0 +1,16 @@
+.chat-page-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    background: var(--bg-color);
+}
+
+.chat-layout {
+    display: flex;
+    flex: 1; /* Takes remaining height */
+    width: 100%;
+    overflow: hidden;
+    background: transparent;
+}

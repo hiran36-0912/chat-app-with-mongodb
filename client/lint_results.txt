@@ -1,0 +1,34 @@
+
+> client@0.0.0 lint
+> eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0
+
+
+C:\Users\hiran\OneDrive\Desktop\chat_app_with_mongodb\mern-chat-app\client\src\components\Chat\MessageSearch.jsx
+  5:8  warning  'UserListItem' is defined but never used  no-unused-vars
+
+C:\Users\hiran\OneDrive\Desktop\chat_app_with_mongodb\mern-chat-app\client\src\components\Chat\MyChats.jsx
+  32:8   warning  React Hook useEffect has a missing dependency: 'fetchChats'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  82:38  error    `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                react/no-unescaped-entities
+  82:51  error    `"` can be escaped with `&quot;`, `&ldquo;`, `&#34;`, `&rdquo;`                                                react/no-unescaped-entities
+
+C:\Users\hiran\OneDrive\Desktop\chat_app_with_mongodb\mern-chat-app\client\src\components\Chat\ScrollableChat.jsx
+  9:8  warning  'UserAvatar' is defined but never used  no-unused-vars
+
+C:\Users\hiran\OneDrive\Desktop\chat_app_with_mongodb\mern-chat-app\client\src\components\Chat\SingleChat.jsx
+   71:8  warning  React Hook useEffect has missing dependencies: 'selectedChat' and 'user'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  197:8  warning  React Hook useEffect has a missing dependency: 'fetchMessages'. Either include it or remove the dependency array              react-hooks/exhaustive-deps
+
+C:\Users\hiran\OneDrive\Desktop\chat_app_with_mongodb\mern-chat-app\client\src\components\miscellaneous\GroupChatModal.jsx
+  14:12  warning  'search' is assigned a value but never used  no-unused-vars
+
+C:\Users\hiran\OneDrive\Desktop\chat_app_with_mongodb\mern-chat-app\client\src\components\miscellaneous\SideDrawer.jsx
+  24:9  warning  'setNotification' is assigned a value but never used  no-unused-vars
+
+C:\Users\hiran\OneDrive\Desktop\chat_app_with_mongodb\mern-chat-app\client\src\components\miscellaneous\UpdateGroupChatModal.jsx
+  13:12  warning  'search' is assigned a value but never used  no-unused-vars
+
+C:\Users\hiran\OneDrive\Desktop\chat_app_with_mongodb\mern-chat-app\client\src\main.jsx
+  1:8  warning  'React' is defined but never used  no-unused-vars
+
+✖ 11 problems (2 errors, 9 warnings)
+
