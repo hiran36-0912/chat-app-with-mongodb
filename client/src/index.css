@@ -1,17 +1,17 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 
 :root {
-  --primary-color: #6366f1; /* Vibrant Indigo */
-  --primary-hover: #4f46e5;
+  --primary-color: #10b981; /* Premium Emerald */
+  --primary-hover: #059669;
   --secondary-color: #f8fafc;
-  --bg-color: #0f172a; /* Deep Slate Blue */
-  --chat-bg: #1e293b; /* Slightly lighter slate */
+  --bg-color: #020617; /* Midnight Obsidian */
+  --chat-bg: #0f172a; /* Slightly lighter midnight */
   --text-main: #f8fafc;
   --text-secondary: #94a3b8;
-  --glass-bg: rgba(30, 41, 59, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --accent-color: #10b981; /* Emerald for Online */
-  --error-color: #ef4444;
+  --glass-bg: rgba(15, 23, 42, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --accent-color: #34d399; /* Lighter Emerald for Online */
+  --error-color: #f43f5e; /* Rose for Errors */
 }
 
 * {
@@ -26,7 +26,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--bg-color);
-  background-image: url("https://images.unsplash.com/photo-1542281286-9e0a16bb7366?q=80&w=2670&auto=format&fit=crop");
+  background-image: url("https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop");
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
@@ -39,8 +39,8 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: rgba(15, 23, 42, 0.75); /* Darker overlay */
-  backdrop-filter: blur(10px);
+  background: rgba(2, 6, 23, 0.85); /* Deep midnight overlay */
+  backdrop-filter: blur(20px);
 }
 
 /* Scrollbar */

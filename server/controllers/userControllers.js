@@ -73,4 +73,28 @@ const allUsers = asyncHandler(async (req, res) => {
     res.send(users);
 });
 
-module.exports = { registerUser, authUser, allUsers };
+const updateUserProfile = asyncHandler(async (req, res) => {
+    const { pic } = req.body;
+
+    const updatedUser = await User.findByIdAndUpdate(
+        req.user._id,
+        { pic },
+        { new: true }
+    );
+
+    if (updatedUser) {
+        res.json({
+            _id: updatedUser._id,
+            name: updatedUser.name,
+            email: updatedUser.email,
+            isAdmin: updatedUser.isAdmin,
+            pic: updatedUser.pic,
+            token: generateToken(updatedUser._id),
+        });
+    } else {
+        res.status(404);
+        throw new Error("User Not Found");
+    }
+});
+
+module.exports = { registerUser, authUser, allUsers, updateUserProfile };
