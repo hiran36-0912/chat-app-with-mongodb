@@ -4,14 +4,14 @@
   --primary-color: #10b981; /* Premium Emerald */
   --primary-hover: #059669;
   --secondary-color: #f8fafc;
-  --bg-color: #020617; /* Midnight Obsidian */
-  --chat-bg: #0f172a; /* Slightly lighter midnight */
+  --bg-color: #0f172a; /* Deep Slate (Softer than Black) */
+  --chat-bg: #1e293b; /* Slate-800 for depth */
   --text-main: #f8fafc;
   --text-secondary: #94a3b8;
-  --glass-bg: rgba(15, 23, 42, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-bg: rgba(30, 41, 59, 0.75);
+  --glass-border: rgba(255, 255, 255, 0.1);
   --accent-color: #34d399; /* Lighter Emerald for Online */
-  --error-color: #f43f5e; /* Rose for Errors */
+  --error-color: #f43f5e;
 }
 
 * {
@@ -39,8 +39,8 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: rgba(2, 6, 23, 0.85); /* Deep midnight overlay */
-  backdrop-filter: blur(20px);
+  background: rgba(15, 23, 42, 0.85); /* Slate overlay instead of Black */
+  backdrop-filter: blur(15px); /* Subtler blur for better performance */
 }
 
 /* Scrollbar */

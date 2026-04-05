@@ -139,7 +139,7 @@
 .input-actions-bar {
     display: flex;
     align-items: center;
-    background: rgba(2, 6, 23, 0.6);
+    background: rgba(15, 23, 42, 0.6); /* Slate instead of midnight */
     backdrop-filter: blur(10px);
     border: 1px solid var(--glass-border);
     padding: 8px 16px;
