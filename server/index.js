@@ -1,78 +1,107 @@
 const express = require('express');
 const dotenv = require('dotenv');
 const cors = require('cors');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 const path = require('path');
 const connectDB = require('./config/db');
 const userRoutes = require('./routes/userRoutes');
-const messageRoutes = require('./routes/messageRoutes');
-const User = require('./models/userModel');
-const Message = require('./models/messageModel');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 const http = require('http');
 const { Server } = require('socket.io');
+const Message = require('./models/messageModel');
+const User = require('./models/userModel');
 
 dotenv.config({ path: path.resolve(__dirname, '.env') });
 connectDB();
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, {
-    pingTimeout: 60000,
-    cors: {
-        origin: true,
-    },
-});
+
+// ─── Security ────────────────────────────────────────────────
+app.use(helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" }, // allow serving uploaded files
+}));
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 
-app.get('/', (req, res) => {
-    res.send('API is running...');
+// Rate limiting on auth routes only
+const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 20, // max 20 attempts per window per IP
+    message: { message: "Too many attempts, please try again after 15 minutes" },
+    standardHeaders: true,
+    legacyHeaders: false,
 });
 
-app.use('/api/user', userRoutes);
+// ─── Socket.io ───────────────────────────────────────────────
+const io = new Server(server, {
+    pingTimeout: 60000,
+    cors: { origin: true },
+});
+
+// ─── Routes ──────────────────────────────────────────────────
+app.use('/api/user', authLimiter, userRoutes);
 app.use('/api/chat', require('./routes/chatRoutes'));
 app.use('/api/message', require('./routes/messageRoutes'));
 app.use('/api/upload', require('./routes/uploadRoutes'));
+app.use('/uploads', express.static(path.join(__dirname, '/uploads')));
 
-app.use("/uploads", express.static(path.join(__dirname, "/uploads")));
+// ─── Production Deployment ───────────────────────────────────
+const __dirname1 = path.resolve();
+
+if (process.env.NODE_ENV === "production") {
+    app.use(express.static(path.join(__dirname1, "/client/dist")));
+
+    app.get("*", (req, res) =>
+        res.sendFile(path.resolve(__dirname1, "client", "dist", "index.html"))
+    );
+} else {
+    app.get("/", (req, res) => {
+        res.send("API is running..");
+    });
+}
 
 app.use(notFound);
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 5000;
-
+// ─── Socket Events ───────────────────────────────────────────
 io.on('connection', (socket) => {
-    console.log('Connected to socket.io');
-
     socket.on('setup', async (userData) => {
+        if (!userData?._id) return;
         socket.join(userData._id);
-        socket.userId = userData._id; // Store userId on socket
-        await User.findByIdAndUpdate(userData._id, { isOnline: true });
+        socket.userId = userData._id;
+        try {
+            await User.findByIdAndUpdate(userData._id, { isOnline: true });
+        } catch (e) { /* non-critical */ }
         socket.broadcast.emit('user online', userData._id);
         socket.emit('connected');
     });
 
     socket.on('join chat', (room) => {
-        socket.join(room);
-        console.log('User Joined Room: ' + room);
+        if (room) socket.join(room);
     });
 
-    socket.on('typing', (room) => socket.in(room).emit('typing'));
-    socket.on('stop typing', (room) => socket.in(room).emit('stop typing'));
+    socket.on('typing', (room) => {
+        if (room) socket.in(room).emit('typing');
+    });
 
-    socket.on('new message', (newMessageRecieved) => {
-        var chat = newMessageRecieved.chat;
+    socket.on('stop typing', (room) => {
+        if (room) socket.in(room).emit('stop typing');
+    });
 
-        if (!chat.users) return console.log('chat.users not defined');
-
+    socket.on('new message', (newMessageReceived) => {
+        const chat = newMessageReceived?.chat;
+        if (!chat?.users) return;
         chat.users.forEach((user) => {
-            if (user._id == newMessageRecieved.sender._id) return;
-            socket.in(user._id).emit('message received', newMessageRecieved);
+            if (user._id === newMessageReceived.sender._id) return;
+            socket.in(user._id).emit('message received', newMessageReceived);
         });
     });
 
     socket.on('message seen', async ({ chatId, userId }) => {
+        if (!chatId || !userId) return;
         try {
             await Message.updateMany(
                 { chat: chatId, sender: { $ne: userId } },
@@ -80,11 +109,12 @@ io.on('connection', (socket) => {
             );
             socket.in(chatId).emit('message seen', { chatId, userId });
         } catch (error) {
-            console.log("Error in message seen socket event:", error);
+            console.error("Error in message seen:", error.message);
         }
     });
 
     socket.on('message delivered', async ({ chatId, userId }) => {
+        if (!chatId || !userId) return;
         try {
             await Message.updateMany(
                 { chat: chatId, sender: { $ne: userId } },
@@ -92,40 +122,48 @@ io.on('connection', (socket) => {
             );
             socket.in(chatId).emit('message delivered', { chatId, userId });
         } catch (error) {
-            console.log("Error in message delivered socket event:", error);
+            console.error("Error in message delivered:", error.message);
         }
-    });
-
-    socket.on('disconnect', async () => {
-        console.log('USER DISCONNECTED');
-        if (socket.userId) {
-            const lastSeen = Date.now();
-            await User.findByIdAndUpdate(socket.userId, { isOnline: false, lastSeen: lastSeen });
-            socket.broadcast.emit('user offline', { userId: socket.userId, lastSeen: lastSeen });
-        }
-    });
-
-    socket.on('setup_id', (userId) => {
-        socket.userId = userId;
     });
 
     socket.on('message deleted', (deletedMessage) => {
-        var chat = deletedMessage.chat;
-        if (!chat.users) return;
+        const chat = deletedMessage?.chat;
+        if (!chat?.users) return;
         chat.users.forEach((user) => {
             socket.in(user._id).emit('message deleted', deletedMessage);
         });
     });
 
     socket.on('message edited', (editedMessage) => {
-        var chat = editedMessage.chat;
-        if (!chat.users) return;
+        const chat = editedMessage?.chat;
+        if (!chat?.users) return;
         chat.users.forEach((user) => {
             socket.in(user._id).emit('message edited', editedMessage);
         });
     });
+
+    socket.on('setup_id', (userId) => {
+        if (userId) socket.userId = userId;
+    });
+
+    socket.on('disconnect', async () => {
+        if (socket.userId) {
+            const lastSeen = new Date();
+            try {
+                await User.findByIdAndUpdate(socket.userId, { isOnline: false, lastSeen });
+            } catch (e) { /* non-critical */ }
+            socket.broadcast.emit('user offline', { userId: socket.userId, lastSeen });
+        }
+    });
 });
 
-server.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+// ─── Start ────────────────────────────────────────────────────
+const PORT = process.env.PORT || 5000;
+server.listen(PORT, async () => {
+    try {
+        await User.updateMany({}, { isOnline: false });
+    } catch (e) {
+        console.error("Failed to reset online statuses:", e.message);
+    }
+    console.log(`✅ Server running on port ${PORT}`);
 });

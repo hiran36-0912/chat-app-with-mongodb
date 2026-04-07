@@ -3,9 +3,9 @@ import "./ProfileModal.css";
 import { FaArrowLeft, FaCamera } from "react-icons/fa";
 import { ChatState } from "../../Context/ChatProvider";
 import { toast } from "react-toastify";
-import axios from "axios";
+import axiosInstance from "../../config/axiosInstance";
 
-const ENDPOINT = `http://${window.location.hostname}:5000`;
+const ENDPOINT = import.meta.env.MODE === "development" ? "http://localhost:5000" : "";
 
 const ProfileModal = ({ user: modalUser, children }) => {
     const [isOpen, setIsOpen] = useState(false);
@@ -13,8 +13,11 @@ const ProfileModal = ({ user: modalUser, children }) => {
     const { user, setUser } = ChatState();
     const fileInputRef = useRef(null);
 
-    const getPicUrl = (pic) => {
-        if (!pic) return "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg";
+    const getPicUrl = (pic, name) => {
+        const defaultIcon = "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg";
+        if (!pic || pic === defaultIcon) {
+            return `https://ui-avatars.com/api/?name=${encodeURIComponent(name || "User")}&background=10b981&color=fff&bold=true&size=160`;
+        }
         if (pic.startsWith("http")) return pic;
         return `${ENDPOINT}${pic}`;
     };
@@ -84,9 +87,9 @@ const ProfileModal = ({ user: modalUser, children }) => {
 
             {isOpen && (
                 <div className="profile-modal-overlay">
-                    <div className="profile-modal-content">
+                    <div className="profile-modal-content glass-card pop-in">
                         <div className="profile-modal-header">
-                            <h2>{user.name}</h2>
+                            <h2>{modalUser.name}</h2>
                             <button className="close-modal-btn" onClick={() => setIsOpen(false)}>
                                 <FaArrowLeft />
                             </button>
@@ -94,7 +97,7 @@ const ProfileModal = ({ user: modalUser, children }) => {
                         <div className="profile-modal-body">
                             <div className="profile-img-container" onClick={handleImageClick}>
                                 <img
-                                    src={getPicUrl(modalUser.pic)}
+                                    src={getPicUrl(modalUser.pic, modalUser.name)}
                                     alt={modalUser.name}
                                     className="profile-modal-img"
                                 />

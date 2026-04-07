@@ -14,7 +14,8 @@ const chatSchema = mongoose.Schema(
     { timestamps: true }
 );
 
-chatSchema.index({ users: 1 });
+// Used when fetching user's chats, sorted by update time
+chatSchema.index({ users: 1, updatedAt: -1 });
 
 const Chat = mongoose.model("Chat", chatSchema);
 

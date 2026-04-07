@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChatState } from "../../Context/ChatProvider";
 import { toast } from "react-toastify";
-import axios from "axios";
+import axiosInstance from "../../config/axiosInstance";
 import { FaSearch, FaBell, FaChevronDown, FaArrowLeft } from "react-icons/fa";
 import UserListItem from "../UserAvatar/UserListItem";
 import ProfileModal from "./ProfileModal";
@@ -74,6 +74,16 @@ const SideDrawer = ({ showSearch, setShowSearch }) => {
         }
     };
 
+    const getPicUrl = (pic, name) => {
+        const defaultIcon = "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg";
+        const ENDPOINT = import.meta.env.MODE === "development" ? "http://localhost:5000" : "";
+        if (!pic || pic === defaultIcon) {
+            return `https://ui-avatars.com/api/?name=${encodeURIComponent(name || "User")}&background=10b981&color=fff&bold=true`;
+        }
+        if (pic.startsWith("http")) return pic;
+        return `${ENDPOINT}${pic}`;
+    };
+
     return (
         <>
             <div className="header-container">
@@ -96,7 +106,7 @@ const SideDrawer = ({ showSearch, setShowSearch }) => {
                     </div>
 
                     <div className="profile-menu" onClick={() => setShowProfile(!showProfile)}>
-                        <img src={user.pic} alt={user.name} className="avatar-sm" />
+                        <img src={getPicUrl(user.pic, user.name)} alt={user.name} className="avatar-sm" />
                         <FaChevronDown />
 
                         {showProfile && (

@@ -15,8 +15,8 @@ const AuthPage = () => {
     }, [navigate]);
 
     return (
-        <div className="auth-container">
-            <div className="auth-box">
+        <div className="auth-container fade-in">
+            <div className="auth-box glass-card pop-in">
                 <h1 className="auth-title">Talk-A-Tive</h1>
                 <div className="auth-tabs">
                     <div

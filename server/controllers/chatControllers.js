@@ -6,11 +6,10 @@ const accessChat = asyncHandler(async (req, res) => {
     const { userId } = req.body;
 
     if (!userId) {
-        console.log("UserId param not sent with request");
-        return res.sendStatus(400);
+        return res.status(400).json({ message: "UserId param not sent with request" });
     }
 
-    var isChat = await Chat.find({
+    let isChat = await Chat.find({
         isGroupChat: false,
         $and: [
             { users: { $elemMatch: { $eq: req.user._id } } },
@@ -18,50 +17,48 @@ const accessChat = asyncHandler(async (req, res) => {
         ],
     })
         .populate("users", "-password")
-        .populate("latestMessage");
-
-    isChat = await User.populate(isChat, {
-        path: "latestMessage.sender",
-        select: "name pic email",
-    });
+        .populate({
+            path: "latestMessage",
+            populate: { path: "sender", select: "name pic email" },
+        })
+        .lean();
 
     if (isChat.length > 0) {
-        res.send(isChat[0]);
-    } else {
-        var chatData = {
+        return res.json(isChat[0]);
+    }
+
+    try {
+        const createdChat = await Chat.create({
             chatName: "sender",
             isGroupChat: false,
             users: [req.user._id, userId],
-        };
+        });
 
-        try {
-            const createdChat = await Chat.create(chatData);
-            const FullChat = await Chat.findOne({ _id: createdChat._id }).populate(
-                "users",
-                "-password"
-            );
-            res.status(200).send(FullChat);
-        } catch (error) {
-            res.status(400);
-            throw new Error(error.message);
-        }
+        const fullChat = await Chat.findById(createdChat._id)
+            .populate("users", "-password")
+            .lean();
+
+        res.status(200).json(fullChat);
+    } catch (error) {
+        res.status(400);
+        throw new Error(error.message);
     }
 });
 
 const fetchChats = asyncHandler(async (req, res) => {
     try {
-        Chat.find({ users: { $elemMatch: { $eq: req.user._id } } })
+        // Properly awaited — was using .then() inside async before
+        let results = await Chat.find({ users: { $elemMatch: { $eq: req.user._id } } })
             .populate("users", "-password")
             .populate("groupAdmin", "-password")
-            .populate("latestMessage")
+            .populate({
+                path: "latestMessage",
+                populate: { path: "sender", select: "name pic email" },
+            })
             .sort({ updatedAt: -1 })
-            .then(async (results) => {
-                results = await User.populate(results, {
-                    path: "latestMessage.sender",
-                    select: "name pic email",
-                });
-                res.status(200).send(results);
-            });
+            .lean();
+
+        res.status(200).json(results);
     } catch (error) {
         res.status(400);
         throw new Error(error.message);
@@ -70,15 +67,18 @@ const fetchChats = asyncHandler(async (req, res) => {
 
 const createGroupChat = asyncHandler(async (req, res) => {
     if (!req.body.users || !req.body.name) {
-        return res.status(400).send({ message: "Please Fill all the feilds" });
+        return res.status(400).json({ message: "Please fill all the fields" });
     }
 
-    var users = JSON.parse(req.body.users);
+    let users;
+    try {
+        users = JSON.parse(req.body.users);
+    } catch {
+        return res.status(400).json({ message: "Invalid users format" });
+    }
 
     if (users.length < 2) {
-        return res
-            .status(400)
-            .send("More than 2 users are required to form a group chat");
+        return res.status(400).json({ message: "More than 2 users are required to form a group chat" });
     }
 
     users.push(req.user._id);
@@ -86,14 +86,15 @@ const createGroupChat = asyncHandler(async (req, res) => {
     try {
         const groupChat = await Chat.create({
             chatName: req.body.name,
-            users: users,
+            users,
             isGroupChat: true,
-            groupAdmin: req.user,
+            groupAdmin: req.user._id,
         });
 
-        const fullGroupChat = await Chat.findOne({ _id: groupChat._id })
+        const fullGroupChat = await Chat.findById(groupChat._id)
             .populate("users", "-password")
-            .populate("groupAdmin", "-password");
+            .populate("groupAdmin", "-password")
+            .lean();
 
         res.status(200).json(fullGroupChat);
     } catch (error) {
@@ -105,24 +106,25 @@ const createGroupChat = asyncHandler(async (req, res) => {
 const renameGroup = asyncHandler(async (req, res) => {
     const { chatId, chatName } = req.body;
 
+    if (!chatId || !chatName) {
+        return res.status(400).json({ message: "chatId and chatName are required" });
+    }
+
     const updatedChat = await Chat.findByIdAndUpdate(
         chatId,
-        {
-            chatName,
-        },
-        {
-            new: true,
-        }
+        { chatName },
+        { new: true }
     )
         .populate("users", "-password")
-        .populate("groupAdmin", "-password");
+        .populate("groupAdmin", "-password")
+        .lean();
 
     if (!updatedChat) {
         res.status(404);
         throw new Error("Chat Not Found");
-    } else {
-        res.json(updatedChat);
     }
+
+    res.json(updatedChat);
 });
 
 const addToGroup = asyncHandler(async (req, res) => {
@@ -130,22 +132,19 @@ const addToGroup = asyncHandler(async (req, res) => {
 
     const added = await Chat.findByIdAndUpdate(
         chatId,
-        {
-            $push: { users: userId },
-        },
-        {
-            new: true,
-        }
+        { $addToSet: { users: userId } }, // $addToSet prevents duplicates
+        { new: true }
     )
         .populate("users", "-password")
-        .populate("groupAdmin", "-password");
+        .populate("groupAdmin", "-password")
+        .lean();
 
     if (!added) {
         res.status(404);
         throw new Error("Chat Not Found");
-    } else {
-        res.json(added);
     }
+
+    res.json(added);
 });
 
 const removeFromGroup = asyncHandler(async (req, res) => {
@@ -153,22 +152,19 @@ const removeFromGroup = asyncHandler(async (req, res) => {
 
     const removed = await Chat.findByIdAndUpdate(
         chatId,
-        {
-            $pull: { users: userId },
-        },
-        {
-            new: true,
-        }
+        { $pull: { users: userId } },
+        { new: true }
     )
         .populate("users", "-password")
-        .populate("groupAdmin", "-password");
+        .populate("groupAdmin", "-password")
+        .lean();
 
     if (!removed) {
         res.status(404);
         throw new Error("Chat Not Found");
-    } else {
-        res.json(removed);
     }
+
+    res.json(removed);
 });
 
 module.exports = {

@@ -1,8 +1,9 @@
 import { Route, Routes, useNavigate } from "react-router-dom";
-import AuthPage from "./Pages/AuthPage";
-import ChatPage from "./Pages/ChatPage";
-import axios from "axios";
-import { useEffect } from "react";
+import { useEffect, lazy, Suspense } from "react";
+import axiosInstance from "./config/axiosInstance";
+
+const AuthPage = lazy(() => import("./Pages/AuthPage"));
+const ChatPage = lazy(() => import("./Pages/ChatPage"));
 
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
@@ -11,7 +12,7 @@ function App() {
     const navigate = useNavigate();
 
     useEffect(() => {
-        const interceptor = axios.interceptors.response.use(
+        const interceptor = axiosInstance.interceptors.response.use(
             (response) => response,
             (error) => {
                 // If token is invalid or user was deleted, log them out
@@ -24,16 +25,18 @@ function App() {
         );
 
         return () => {
-            axios.interceptors.response.eject(interceptor);
+            axiosInstance.interceptors.response.eject(interceptor);
         };
     }, [navigate]);
 
     return (
         <div className="App">
-            <Routes>
-                <Route path="/" element={<AuthPage />} />
-                <Route path="/chats" element={<ChatPage />} />
-            </Routes>
+            <Suspense fallback={<div className="suspense-loader"><div className="loader-spinner"></div></div>}>
+                <Routes>
+                    <Route path="/" element={<AuthPage />} />
+                    <Route path="/chats" element={<ChatPage />} />
+                </Routes>
+            </Suspense>
             <ToastContainer position="bottom-right" theme="dark" />
         </div>
     );

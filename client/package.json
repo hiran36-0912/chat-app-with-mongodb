@@ -12,6 +12,7 @@
     "dependencies": {
         "axios": "^1.6.0",
         "emoji-picker-react": "^4.5.0",
+        "mern-chat-app-root": "file:..",
         "react": "^18.2.0",
         "react-dom": "^18.2.0",
         "react-icons": "^4.12.0",

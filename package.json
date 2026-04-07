@@ -1,14 +1,12 @@
 {
-  "name": "mern-chat-app",
+  "name": "mern-chat-app-root",
   "version": "1.0.0",
-  "description": "Multi-user Real-time Chat Application",
-  "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
-    "server": "npm run dev --prefix server",
+    "server": "npm start --prefix server",
     "client": "npm run dev --prefix client",
-    "dev": "concurrently \"npm run server\" \"npm run client\"",
-    "install-all": "npm install && npm install --prefix client && npm install --prefix server"
+    "dev": "concurrently \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "build": "npm install --prefix server && npm install --prefix client && npm run build --prefix client"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"

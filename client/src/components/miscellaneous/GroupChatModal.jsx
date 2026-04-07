@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChatState } from "../../Context/ChatProvider";
 import { toast } from "react-toastify";
-import axios from "axios";
+import axiosInstance from "../../config/axiosInstance";
 import UserListItem from "../UserAvatar/UserListItem";
 import UserBadgeItem from "../UserAvatar/UserBadgeItem";
 import { FaArrowLeft } from "react-icons/fa";
@@ -88,7 +88,7 @@ const GroupChatModal = ({ children }) => {
 
             {isOpen && (
                 <div className="modal-overlay">
-                    <div className="modal-content">
+                    <div className="modal-content glass-card pop-in">
                         <div className="modal-header">
                             <h2>Create Group Chat</h2>
                             <button className="close-modal" onClick={() => setIsOpen(false)}>

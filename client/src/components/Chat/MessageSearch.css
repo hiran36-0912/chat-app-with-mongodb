@@ -4,11 +4,13 @@
     right: 0;
     width: 320px;
     height: 100%;
-    background: #0f172a;
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     z-index: 1000;
     border-left: 1px solid var(--glass-border);
     box-shadow: -10px 0 30px rgba(0, 0, 0, 0.4);
-    animation: slideLeft 0.3s ease-out;
+    animation: slideLeft 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     display: flex;
     flex-direction: column;
 }

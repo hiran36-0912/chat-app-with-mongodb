@@ -30,12 +30,17 @@ function checkFileType(file, cb) {
 
 const upload = multer({
     storage,
+    limits: { fileSize: 5 * 1024 * 1024 },
     fileFilter: function (req, file, cb) {
         checkFileType(file, cb);
     },
 });
 
 router.post("/", upload.single("file"), (req, res) => {
+    if (!req.file) {
+        return res.status(400).json({ message: 'No file uploaded' });
+    }
+
     res.send(`/${req.file.path.replace(/\\/g, "/")}`);
 });
 

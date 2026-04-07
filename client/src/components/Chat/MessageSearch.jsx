@@ -1,6 +1,6 @@
 import { FaSearch, FaArrowLeft } from "react-icons/fa";
 import { useState } from "react";
-import axios from "axios";
+import axiosInstance from "../../config/axiosInstance";
 import { ChatState } from "../../Context/ChatProvider";
 import "./MessageSearch.css";
 

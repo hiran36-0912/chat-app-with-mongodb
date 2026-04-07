@@ -28,6 +28,11 @@ const userSchema = mongoose.Schema(
     { timestamps: true }
 );
 
+// Text index for full-text search on name and email
+userSchema.index({ name: "text", email: "text" });
+// Single-field index for email lookups (login)
+userSchema.index({ email: 1 });
+
 userSchema.methods.matchPassword = async function (enteredPassword) {
     return await bcrypt.compare(enteredPassword, this.password);
 };
@@ -36,7 +41,6 @@ userSchema.pre("save", async function (next) {
     if (!this.isModified("password")) {
         return next();
     }
-
     const salt = await bcrypt.genSalt(10);
     this.password = await bcrypt.hash(this.password, salt);
 });

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChatState } from "../../Context/ChatProvider";
 import { toast } from "react-toastify";
-import axios from "axios";
+import axiosInstance from "../../config/axiosInstance";
 import UserBadgeItem from "../UserAvatar/UserBadgeItem";
 import UserListItem from "../UserAvatar/UserListItem";
 import { FaEye, FaArrowLeft } from "react-icons/fa";
@@ -140,7 +140,7 @@ const UpdateGroupChatModal = ({ fetchAgain, setFetchAgain, fetchMessages }) => {
 
             {isOpen && (
                 <div className="modal-overlay">
-                    <div className="modal-content">
+                    <div className="modal-content glass-card pop-in">
                         <div className="modal-header">
                             <h2>{selectedChat.chatName}</h2>
                             <button className="close-modal" onClick={() => setIsOpen(false)}>

@@ -31,7 +31,7 @@
 
 .auth-input:focus {
     border-color: var(--primary-color);
-    box-shadow: 0 0 10px rgba(110, 0, 255, 0.2);
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
 }
 
 .auth-btn {
@@ -47,7 +47,7 @@
 }
 
 .auth-btn:hover {
-    background: #5a00d1;
+    background: var(--primary-hover);
     transform: translateY(-2px);
 }
 
@@ -63,7 +63,7 @@
 }
 
 .auth-btn.secondary:hover {
-    background: rgba(110, 0, 255, 0.1);
+    background: rgba(16, 185, 129, 0.1);
 }
 
 .file-input {
