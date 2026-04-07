@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { ChatState } from "../../Context/ChatProvider";
 import { toast } from "react-toastify";
 import axios from "axios";
@@ -11,7 +11,7 @@ const MyChats = ({ fetchAgain, setShowSearch }) => {
     const [loggedUser, setLoggedUser] = useState();
     const { selectedChat, setSelectedChat, user, chats, setChats } = ChatState();
 
-    const fetchChats = async () => {
+    const fetchChats = useCallback(async () => {
         try {
             const config = {
                 headers: {
@@ -24,13 +24,12 @@ const MyChats = ({ fetchAgain, setShowSearch }) => {
         } catch (error) {
             toast.error("Failed to Load the chats", { theme: "dark" });
         }
-    };
+    }, [user, setChats]);
 
     useEffect(() => {
         setLoggedUser(JSON.parse(localStorage.getItem("userInfo")));
         fetchChats();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [fetchAgain]);
+    }, [fetchAgain, fetchChats]);
 
     return (
         <div className={`my-chats-container ${selectedChat ? "hidden-mobile" : ""}`}>
@@ -80,7 +79,7 @@ const MyChats = ({ fetchAgain, setShowSearch }) => {
                     ) : (
                         <div className="no-chats">
                             <p>No chats yet.</p>
-                            <p>Click &quot;Search Users&quot; to find friends!</p>
+                            <p>Click &ldquo;Search Users&rdquo; to find friends!</p>
                         </div>
                     )
                 ) : (

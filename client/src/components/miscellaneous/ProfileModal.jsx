@@ -1,15 +1,23 @@
 import { useState, useRef } from "react";
 import "./ProfileModal.css";
-import { FaTimes, FaArrowLeft, FaCamera } from "react-icons/fa";
+import { FaArrowLeft, FaCamera } from "react-icons/fa";
 import { ChatState } from "../../Context/ChatProvider";
 import { toast } from "react-toastify";
 import axios from "axios";
+
+const ENDPOINT = `http://${window.location.hostname}:5000`;
 
 const ProfileModal = ({ user: modalUser, children }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const { user, setUser } = ChatState();
     const fileInputRef = useRef(null);
+
+    const getPicUrl = (pic) => {
+        if (!pic) return "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg";
+        if (pic.startsWith("http")) return pic;
+        return `${ENDPOINT}${pic}`;
+    };
 
     const handleImageClick = () => {
         if (modalUser._id === user._id) {
@@ -21,8 +29,8 @@ const ProfileModal = ({ user: modalUser, children }) => {
         const file = e.target.files[0];
         if (!file) return;
 
-        if (file.type !== "image/jpeg" && file.type !== "image/png") {
-            toast.error("Please Select an Image (JPEG/PNG)", { theme: "dark" });
+        if (!file.type.startsWith("image/")) {
+            toast.error("Please Select an Image file", { theme: "dark" });
             return;
         }
 
@@ -86,7 +94,7 @@ const ProfileModal = ({ user: modalUser, children }) => {
                         <div className="profile-modal-body">
                             <div className="profile-img-container" onClick={handleImageClick}>
                                 <img
-                                    src={modalUser.pic}
+                                    src={getPicUrl(modalUser.pic)}
                                     alt={modalUser.name}
                                     className="profile-modal-img"
                                 />

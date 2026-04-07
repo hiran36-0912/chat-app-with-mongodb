@@ -22,6 +22,7 @@ const SideDrawer = ({ showSearch, setShowSearch }) => {
         setChats,
         notification
     } = ChatState();
+
     const navigate = useNavigate();
 
     const logoutHandler = () => {

@@ -4,21 +4,19 @@ import { toast } from "react-toastify";
 import axios from "axios";
 import UserListItem from "../UserAvatar/UserListItem";
 import UserBadgeItem from "../UserAvatar/UserBadgeItem";
-import { FaTimes, FaArrowLeft } from "react-icons/fa";
+import { FaArrowLeft } from "react-icons/fa";
 import "./GroupChatModal.css";
 
 const GroupChatModal = ({ children }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [groupChatName, setGroupChatName] = useState("");
     const [selectedUsers, setSelectedUsers] = useState([]);
-    const [, setSearch] = useState("");
     const [searchResult, setSearchResult] = useState([]);
     const [loading, setLoading] = useState(false);
 
     const { user, chats, setChats } = ChatState();
 
     const handleSearch = async (query) => {
-        setSearch(query);
         if (!query) return;
 
         try {

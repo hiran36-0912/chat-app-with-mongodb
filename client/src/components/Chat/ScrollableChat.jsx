@@ -6,15 +6,21 @@ import {
     isSameSenderMargin,
     isSameUser,
 } from "../../config/ChatLogics";
-import { ChatState } from "../../Context/ChatProvider";
-
-
-import { FaFileAlt, FaDownload, FaChevronDown } from "react-icons/fa";
 import { useState } from "react";
+import { ChatState } from "../../Context/ChatProvider";
+import { FaFileAlt, FaDownload, FaChevronDown } from "react-icons/fa";
+
+const ENDPOINT = `http://${window.location.hostname}:5000`;
 
 const ScrollableChat = ({ messages, onEdit, onDeleteEveryone, onDeleteMe }) => {
     const { user } = ChatState();
     const [selectedMenu, setSelectedMenu] = useState(null);
+
+    const getPicUrl = (pic) => {
+        if (!pic) return "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg";
+        if (pic.startsWith("http")) return pic;
+        return `${ENDPOINT}${pic}`;
+    };
 
     const toggleMenu = (id) => {
         if (selectedMenu === id) setSelectedMenu(null);
@@ -33,7 +39,7 @@ const ScrollableChat = ({ messages, onEdit, onDeleteEveryone, onDeleteMe }) => {
                                         width: "32px",
                                         height: "32px",
                                         borderRadius: "10px",
-                                        background: `url(${m.sender.pic}) center/cover`,
+                                        background: `url(${getPicUrl(m.sender.pic)}) center/cover`,
                                         marginRight: "8px",
                                         marginTop: "4px",
                                         border: "1px solid var(--glass-border)"
@@ -75,9 +81,9 @@ const ScrollableChat = ({ messages, onEdit, onDeleteEveryone, onDeleteMe }) => {
                             ) : m.fileUrl ? (
                                 <div className="message-media-content">
                                     {m.fileType === "image" ? (
-                                        <a href={`http://${window.location.hostname}:5000${m.fileUrl}`} target="_blank" rel="noreferrer">
+                                        <a href={getPicUrl(m.fileUrl)} target="_blank" rel="noreferrer">
                                             <img
-                                                src={`http://${window.location.hostname}:5000${m.fileUrl}`}
+                                                src={getPicUrl(m.fileUrl)}
                                                 alt="sent media"
                                                 style={{
                                                     maxWidth: "100%",
@@ -97,7 +103,7 @@ const ScrollableChat = ({ messages, onEdit, onDeleteEveryone, onDeleteMe }) => {
                                                         {m.fileUrl.split("-").slice(1).join("-") || "Document"}
                                                     </span>
                                                     <a
-                                                        href={`http://${window.location.hostname}:5000${m.fileUrl}`}
+                                                        href={getPicUrl(m.fileUrl)}
                                                         target="_blank"
                                                         rel="noreferrer"
                                                         className="download-link"

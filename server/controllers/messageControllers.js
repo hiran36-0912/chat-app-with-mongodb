@@ -47,7 +47,8 @@ const allMessages = asyncHandler(async (req, res) => {
             deletedFor: { $ne: req.user._id },
         })
             .populate("sender", "name pic email")
-            .populate("chat");
+            .populate("chat")
+            .lean();
 
         res.json(messages);
     } catch (error) {
@@ -65,7 +66,8 @@ const searchMessages = asyncHandler(async (req, res) => {
             content: { $regex: keyword, $options: "i" },
         })
             .populate("sender", "name pic email")
-            .populate("chat");
+            .populate("chat")
+            .lean();
 
         res.json(messages);
     } catch (error) {

@@ -4,13 +4,12 @@ import { toast } from "react-toastify";
 import axios from "axios";
 import UserBadgeItem from "../UserAvatar/UserBadgeItem";
 import UserListItem from "../UserAvatar/UserListItem";
-import { FaEye, FaTimes, FaArrowLeft } from "react-icons/fa";
+import { FaEye, FaArrowLeft } from "react-icons/fa";
 import "./GroupChatModal.css"; // Reuse CSS
 
 const UpdateGroupChatModal = ({ fetchAgain, setFetchAgain, fetchMessages }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [groupChatName, setGroupChatName] = useState("");
-    const [, setSearch] = useState("");
     const [searchResult, setSearchResult] = useState([]);
     const [loading, setLoading] = useState(false);
     const [renameloading, setRenameloading] = useState(false);
@@ -115,7 +114,6 @@ const UpdateGroupChatModal = ({ fetchAgain, setFetchAgain, fetchMessages }) => {
     };
 
     const handleSearch = async (query) => {
-        setSearch(query);
         if (!query) return;
 
         try {
