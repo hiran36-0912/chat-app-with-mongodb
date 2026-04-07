@@ -51,16 +51,16 @@ app.use('/uploads', express.static(path.join(__dirname, '/uploads')));
 // ─── Production Deployment ───────────────────────────────────
 if (process.env.NODE_ENV === "production") {
     const projectRoot = path.resolve(__dirname, "..");
-    const distPath = path.join(projectRoot, "client", "dist");
+    const distPath = path.resolve(projectRoot, "client", "dist");
     
     app.use(express.static(distPath));
 
     app.get("*", (req, res) => {
-        const indexPath = path.join(distPath, "index.html");
+        const indexPath = path.resolve(distPath, "index.html");
         res.sendFile(indexPath, (err) => {
             if (err) {
-                console.error("Error serving index.html:", err.message);
-                res.status(500).send("Error loading frontend");
+                console.error("Critical error serving index.html:", err.message);
+                res.status(500).send(`Error loading the application frontend. Path searched: ${indexPath}`);
             }
         });
     });
