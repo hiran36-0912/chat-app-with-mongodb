@@ -55,7 +55,7 @@ if (process.env.NODE_ENV === "production") {
     
     app.use(express.static(distPath));
 
-    app.get("/*", (req, res) => {
+    app.get("/:path*", (req, res) => {
         const indexPath = path.resolve(distPath, "index.html");
         res.sendFile(indexPath, (err) => {
             if (err) {
