@@ -49,14 +49,21 @@ app.use('/api/upload', require('./routes/uploadRoutes'));
 app.use('/uploads', express.static(path.join(__dirname, '/uploads')));
 
 // ─── Production Deployment ───────────────────────────────────
-const __dirname1 = path.resolve();
-
 if (process.env.NODE_ENV === "production") {
-    app.use(express.static(path.join(__dirname1, "/client/dist")));
+    const projectRoot = path.resolve(__dirname, "..");
+    const distPath = path.join(projectRoot, "client", "dist");
+    
+    app.use(express.static(distPath));
 
-    app.get("*", (req, res) =>
-        res.sendFile(path.resolve(__dirname1, "client", "dist", "index.html"))
-    );
+    app.get("*", (req, res) => {
+        const indexPath = path.join(distPath, "index.html");
+        res.sendFile(indexPath, (err) => {
+            if (err) {
+                console.error("Error serving index.html:", err.message);
+                res.status(500).send("Error loading frontend");
+            }
+        });
+    });
 } else {
     app.get("/", (req, res) => {
         res.send("API is running..");
