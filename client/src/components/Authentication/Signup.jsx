@@ -62,7 +62,7 @@ const Signup = () => {
                     "Content-type": "application/json",
                 },
             };
-            const { data } = await axios.post(
+            const { data } = await axiosInstance.post(
                 "/api/user",
                 {
                     name,

@@ -59,6 +59,29 @@ const authUser = asyncHandler(async (req, res) => {
     }
 });
 
+const forgotPassword = asyncHandler(async (req, res) => {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+        res.status(400);
+        throw new Error("Please provide both email and new password");
+    }
+
+    const user = await User.findOne({ email });
+
+    if (!user) {
+        res.status(404);
+        throw new Error("User not found");
+    }
+
+    user.password = password;
+    await user.save();
+
+    res.json({
+        message: "Password has been reset successfully",
+    });
+});
+
 const allUsers = asyncHandler(async (req, res) => {
     const keyword = req.query.search
         ? {
@@ -97,4 +120,4 @@ const updateUserProfile = asyncHandler(async (req, res) => {
     }
 });
 
-module.exports = { registerUser, authUser, allUsers, updateUserProfile };
+module.exports = { registerUser, authUser, forgotPassword, allUsers, updateUserProfile };

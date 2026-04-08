@@ -1,3 +1,5 @@
+import "./UserListItem.css";
+
 const ENDPOINT = import.meta.env.MODE === "development" ? "http://localhost:5000" : "";
 
 const UserListItem = ({ user, handleFunction }) => {

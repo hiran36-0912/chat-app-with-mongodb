@@ -20,7 +20,7 @@ const MessageSearch = ({ chatId, closeSearch }) => {
                     Authorization: `Bearer ${user.token}`,
                 },
             };
-            const { data } = await axios.get(
+            const { data } = await axiosInstance.get(
                 `/api/message/search?chatId=${chatId}&keyword=${keyword}`,
                 config
             );

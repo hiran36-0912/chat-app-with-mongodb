@@ -26,7 +26,7 @@ const GroupChatModal = ({ children }) => {
                     Authorization: `Bearer ${user.token}`,
                 },
             };
-            const { data } = await axios.get(`/api/user?search=${query}`, config);
+            const { data } = await axiosInstance.get(`/api/user?search=${query}`, config);
             setLoading(false);
             setSearchResult(data);
         } catch (error) {
@@ -48,7 +48,7 @@ const GroupChatModal = ({ children }) => {
                 },
             };
 
-            const { data } = await axios.post(
+            const { data } = await axiosInstance.post(
                 `/api/chat/group`,
                 {
                     name: groupChatName,
@@ -90,10 +90,10 @@ const GroupChatModal = ({ children }) => {
                 <div className="modal-overlay">
                     <div className="modal-content glass-card pop-in">
                         <div className="modal-header">
-                            <h2>Create Group Chat</h2>
                             <button className="close-modal" onClick={() => setIsOpen(false)}>
-                                <FaArrowLeft />
+                                <FaArrowLeft /> Back
                             </button>
+                            <h2>Create Group Chat</h2>
                         </div>
 
                         <div className="modal-body">
@@ -118,19 +118,21 @@ const GroupChatModal = ({ children }) => {
                                 ))}
                             </div>
 
-                            {loading ? (
-                                <div>Loading...</div>
-                            ) : (
-                                searchResult
-                                    ?.slice(0, 4)
-                                    .map((user) => (
-                                        <UserListItem
-                                            key={user._id}
-                                            user={user}
-                                            handleFunction={() => handleGroup(user)}
-                                        />
-                                    ))
-                            )}
+                            <div className="search-results-container">
+                                {loading ? (
+                                    <div>Loading...</div>
+                                ) : (
+                                    searchResult
+                                        ?.slice(0, 4)
+                                        .map((user) => (
+                                            <UserListItem
+                                                key={user._id}
+                                                user={user}
+                                                handleFunction={() => handleGroup(user)}
+                                            />
+                                        ))
+                                )}
+                            </div>
                         </div>
 
                         <div className="modal-footer">

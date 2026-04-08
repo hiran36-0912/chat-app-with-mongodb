@@ -458,6 +458,21 @@
 
 .download-link:hover { text-decoration: underline; }
 
+.message-media-content {
+    display: inline-block;
+    max-width: 320px;
+    width: auto;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.message-media-content img {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    display: block;
+}
+
 /* ── Media Preview ──────────────────────── */
 .media-preview-overlay {
     position: absolute;

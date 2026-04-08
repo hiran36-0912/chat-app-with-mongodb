@@ -29,7 +29,7 @@ const UpdateGroupChatModal = ({ fetchAgain, setFetchAgain, fetchMessages }) => {
                     Authorization: `Bearer ${user.token}`,
                 },
             };
-            const { data } = await axios.put(
+            const { data } = await axiosInstance.put(
                 `/api/chat/groupremove`,
                 {
                     chatId: selectedChat._id,
@@ -66,7 +66,7 @@ const UpdateGroupChatModal = ({ fetchAgain, setFetchAgain, fetchMessages }) => {
                     Authorization: `Bearer ${user.token}`,
                 },
             };
-            const { data } = await axios.put(
+            const { data } = await axiosInstance.put(
                 `/api/chat/groupadd`,
                 {
                     chatId: selectedChat._id,
@@ -94,7 +94,7 @@ const UpdateGroupChatModal = ({ fetchAgain, setFetchAgain, fetchMessages }) => {
                     Authorization: `Bearer ${user.token}`,
                 },
             };
-            const { data } = await axios.put(
+            const { data } = await axiosInstance.put(
                 `/api/chat/rename`,
                 {
                     chatId: selectedChat._id,
@@ -123,7 +123,7 @@ const UpdateGroupChatModal = ({ fetchAgain, setFetchAgain, fetchMessages }) => {
                     Authorization: `Bearer ${user.token}`,
                 },
             };
-            const { data } = await axios.get(`/api/user?search=${query}`, config);
+            const { data } = await axiosInstance.get(`/api/user?search=${query}`, config);
             setLoading(false);
             setSearchResult(data);
         } catch (error) {
@@ -139,13 +139,13 @@ const UpdateGroupChatModal = ({ fetchAgain, setFetchAgain, fetchMessages }) => {
             </button>
 
             {isOpen && (
-                <div className="modal-overlay">
-                    <div className="modal-content glass-card pop-in">
+                <div className="modal-overlay" onClick={() => setIsOpen(false)}>
+                    <div className="modal-content glass-card pop-in" onClick={(e) => e.stopPropagation()}>
                         <div className="modal-header">
-                            <h2>{selectedChat.chatName}</h2>
                             <button className="close-modal" onClick={() => setIsOpen(false)}>
-                                <FaArrowLeft />
+                                <FaArrowLeft /> Back
                             </button>
+                            <h2>{selectedChat.chatName}</h2>
                         </div>
 
                         <div className="modal-body">
@@ -176,18 +176,19 @@ const UpdateGroupChatModal = ({ fetchAgain, setFetchAgain, fetchMessages }) => {
                                 className="modal-input"
                                 onChange={(e) => handleSearch(e.target.value)}
                             />
-
-                            {loading ? (
-                                <div>Loading...</div>
-                            ) : (
-                                searchResult?.map((user) => (
-                                    <UserListItem
-                                        key={user._id}
-                                        user={user}
-                                        handleFunction={() => handleAddUser(user)}
-                                    />
-                                ))
-                            )}
+                            <div className="search-results-container">
+                                {loading ? (
+                                    <div className="loading-spinner">Loading...</div>
+                                ) : (
+                                    searchResult?.map((user) => (
+                                        <UserListItem
+                                            key={user._id}
+                                            user={user}
+                                            handleFunction={() => handleAddUser(user)}
+                                        />
+                                    ))
+                                )}
+                            </div>
                         </div>
 
                         <div className="modal-footer">

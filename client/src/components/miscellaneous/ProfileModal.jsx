@@ -50,10 +50,10 @@ const ProfileModal = ({ user: modalUser, children }) => {
             };
 
             // 1. Upload to server
-            const { data: fileUrl } = await axios.post("/api/upload", formData, config);
+            const { data: fileUrl } = await axiosInstance.post("/api/upload", formData, config);
 
             // 2. Update user profile in DB
-            const { data: updatedUser } = await axios.put(
+            const { data: updatedUser } = await axiosInstance.put(
                 "/api/user/profile",
                 { pic: fileUrl },
                 {
@@ -89,10 +89,10 @@ const ProfileModal = ({ user: modalUser, children }) => {
                 <div className="profile-modal-overlay">
                     <div className="profile-modal-content glass-card pop-in">
                         <div className="profile-modal-header">
-                            <h2>{modalUser.name}</h2>
                             <button className="close-modal-btn" onClick={() => setIsOpen(false)}>
-                                <FaArrowLeft />
+                                <FaArrowLeft /> Back
                             </button>
+                            <h2>{modalUser.name}</h2>
                         </div>
                         <div className="profile-modal-body">
                             <div className="profile-img-container" onClick={handleImageClick}>

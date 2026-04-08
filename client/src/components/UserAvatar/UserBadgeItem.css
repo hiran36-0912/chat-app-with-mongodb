@@ -2,21 +2,22 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 12px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    padding: 6px 14px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     color: white;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
     margin: 0 4px 8px 0;
-    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
-    transition: all 0.2s;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .user-badge:hover {
     transform: translateY(-1px);
     filter: brightness(1.1);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
 }
 
 .close-badge {

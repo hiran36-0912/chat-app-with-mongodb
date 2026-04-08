@@ -56,6 +56,13 @@
     cursor: not-allowed;
 }
 
+.forgot-password-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 5px;
+}
+
 .auth-btn.secondary {
     background: transparent;
     border: 1px solid var(--primary-color);

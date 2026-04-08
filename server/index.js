@@ -2,7 +2,6 @@ const express = require('express');
 const dotenv = require('dotenv');
 const cors = require('cors');
 const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
 const path = require('path');
 const connectDB = require('./config/db');
 const userRoutes = require('./routes/userRoutes');
@@ -26,15 +25,6 @@ app.use(helmet({
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 
-// Rate limiting on auth routes only
-const authLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 20, // max 20 attempts per window per IP
-    message: { message: "Too many attempts, please try again after 15 minutes" },
-    standardHeaders: true,
-    legacyHeaders: false,
-});
-
 // ─── Socket.io ───────────────────────────────────────────────
 const io = new Server(server, {
     pingTimeout: 60000,
@@ -42,7 +32,7 @@ const io = new Server(server, {
 });
 
 // ─── Routes ──────────────────────────────────────────────────
-app.use('/api/user', authLimiter, userRoutes);
+app.use('/api/user', userRoutes);
 app.use('/api/chat', require('./routes/chatRoutes'));
 app.use('/api/message', require('./routes/messageRoutes'));
 app.use('/api/upload', require('./routes/uploadRoutes'));
